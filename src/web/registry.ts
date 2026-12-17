@@ -3,6 +3,7 @@ import { componentsAppDefinition } from './Components';
 import { alertAppDefinition } from './Alert';
 import { securityAppDefinition } from './Security';
 import { statusBarAppDefinition } from './StatusBar';
+import { messagesAppDefinition } from './Messages';
 
 export {
 	createAppScreenPath,
@@ -19,6 +20,7 @@ export {
 export const appRegistry = [
 	componentsAppDefinition,
 	callsAppDefinition,
+	messagesAppDefinition,
 	alertAppDefinition,
 	securityAppDefinition,
 	statusBarAppDefinition,
