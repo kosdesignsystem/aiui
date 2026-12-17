@@ -51,10 +51,9 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 
 	useEffect(() => {
 		if (scroll.current && !searching) {
-			const previewOffset = !explicitThread && count === 6 ? 42 : 0;
-			scroll.current.scrollTop = initialMenu ? 0 : Math.max(0, scroll.current.scrollHeight - scroll.current.clientHeight - previewOffset);
+			scroll.current.scrollTop = Math.max(0, scroll.current.scrollHeight - scroll.current.clientHeight);
 		}
-	}, [id, count, searching, initialMenu, explicitThread]);
+	}, [id, count, searching, initialMenu]);
 	useEffect(() => {
 		if (!notice) return;
 		const timer = setTimeout(() => setNotice(''), 2800);
