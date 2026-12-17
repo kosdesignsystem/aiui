@@ -5,6 +5,7 @@ import { securityAppDefinition } from './Security';
 import { statusBarAppDefinition } from './StatusBar';
 import { messagesAppDefinition } from './Messages';
 import { messagesBlurAppDefinition } from './MessagesBlur';
+import { messagesLiteAppDefinition } from './MessagesLite';
 
 export {
 	createAppScreenPath,
@@ -23,6 +24,7 @@ export const appRegistry = [
 	callsAppDefinition,
 	messagesAppDefinition,
 	messagesBlurAppDefinition,
+	messagesLiteAppDefinition,
 	alertAppDefinition,
 	securityAppDefinition,
 	statusBarAppDefinition,

@@ -4,9 +4,16 @@
 	--sms-chat-header-height: 80px;
 	--sms-chat-top: calc(var(--ui-app-statusbar-height) + var(--sms-chat-header-height));
 	padding: 0 0 var(--sms-bottom-inset);
-	background: var(--background-primary);
+	--sms-content-corner: 24px;
+	/* The navbar's solid surface shows through the rounded content corners. */
+	background: var(--background-secondary);
 }
-.sms-app--blur .sms-layout { overflow: hidden; }
+.sms-app--blur .sms-layout {
+	overflow: hidden;
+	background: var(--background-primary);
+	border-radius: 0 0 var(--sms-content-corner) var(--sms-content-corner);
+}
+.sms-app--blur:has(.sms-keyboard) .sms-layout { border-radius: 0; }
 .sms-app--blur .sms-layout::after { display: none; }
 .sms-app--blur .sms-mobile-status { display: none; }
 .layout--mobile .sms-app--blur .sms-mobile-status {
@@ -22,6 +29,7 @@
 .layout:has(.sms-app.sms-app--blur) .device-navbar--mobile {
 	background: var(--background-secondary);
 	border: 0;
+	border-radius: 0 0 32px 32px;
 	backdrop-filter: none;
 }
 .sms-app--blur .sms-inbox-view,
