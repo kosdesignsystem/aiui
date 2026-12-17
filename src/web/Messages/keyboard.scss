@@ -1,0 +1,58 @@
+.sms-keyboard {
+	flex: 0 0 auto;
+	position: relative;
+	z-index: 3;
+	padding: 0 4px 8px;
+	background: var(--background-secondary);
+	color: var(--content-primary);
+	display: grid;
+	gap: 6px;
+	user-select: none;
+}
+.sms-keyboard__toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: 30px;
+	padding: 0 10px;
+	color: var(--content-secondary);
+	font-size: 12px;
+}
+.sms-keyboard__hide {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 30px;
+	border: 0;
+	background: transparent;
+	color: var(--content-primary);
+	cursor: pointer;
+}
+.sms-keyboard__row { display: flex; gap: 3px; justify-content: center; }
+.sms-keyboard__key {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1 1 0;
+	min-width: 0;
+	height: 42px;
+	padding: 0;
+	border: 0;
+	border-radius: 7px;
+	background: var(--background-primary);
+	color: var(--content-primary);
+	font: inherit;
+	font-size: 19px;
+	cursor: pointer;
+	box-shadow: 0 1px 1px color-mix(in srgb, var(--content-primary) 12%, transparent);
+	touch-action: manipulation;
+}
+.sms-keyboard__key:active, .sms-keyboard__key[aria-pressed='true'] { background: var(--accent-background); }
+.sms-keyboard__key--action { background: var(--content-background); flex: 1.25 1 0; font-size: 15px; }
+.sms-keyboard__key--mode { flex: 1.65 1 0; }
+.sms-keyboard__key--space { flex: 5 1 0; font-size: 13px; color: var(--content-secondary); }
+.sms-keyboard__key--enter { flex: 1.65 1 0; background: var(--accent-primary); color: var(--content-constant); }
+@media (max-height: 600px) {
+	.layout--mobile .sms-keyboard__key { height: 34px; }
+	.layout--mobile .sms-keyboard { gap: 4px; }
+}

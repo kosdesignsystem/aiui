@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { App } from '../../ui/App';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Text } from '../../ui/Fonts';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
+import { ScrollEdge } from '../../ui/ScrollEdge';
+import { MobileStatusBar, useMessagesVariant } from './variant';
+import { PrototypeKeyboard, usePrototypeKeyboard } from './Keyboard';
 import { Search } from '../../ui/Search';
 import { useSystemBarIcons } from '../Security/systemBars';
 import { BottomSheet, MenuAction, SelectionActions, SelectionBar, useLongPress } from './components';
-import { deleteMessages, deleteThreads, matchesQuery, saveContact, sendMessage, smsPaths, threadPath, toggleBlocked, useThreads, type Sms } from './model';
+import { deleteMessages, deleteThreads, matchesQuery, saveContact, sendMessage, threadPath, toggleBlocked, useThreads, type Sms } from './model';
 import './messages.scss';
 
 function MessageBubble({ item, selecting, selected, onToggle }: {
@@ -30,7 +33,8 @@ function MessageBubble({ item, selecting, selected, onToggle }: {
 type Sheet = 'menu' | 'contact' | 'delete-thread' | 'delete-messages' | 'block' | null;
 
 export function MessagesConversation({ initialMenu = false }: { initialMenu?: boolean }) {
-	const navigate = useNavigate();
+	const { blur, paths, className, effects, navigate } = useMessagesVariant();
+	const keyboard = usePrototypeKeyboard(blur);
 	const [params] = useSearchParams();
 	const threads = useThreads();
 	const explicitThread = params.get('thread');
@@ -53,23 +57,27 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 		if (scroll.current && !searching) {
 			scroll.current.scrollTop = Math.max(0, scroll.current.scrollHeight - scroll.current.clientHeight);
 		}
-	}, [id, count, searching, initialMenu]);
+	}, [id, count, searching, initialMenu, keyboard.open]);
 	useEffect(() => {
 		if (!notice) return;
 		const timer = setTimeout(() => setNotice(''), 2800);
 		return () => clearTimeout(timer);
 	}, [notice]);
-	if (!thread) return <App className="sms-app"><div className="sms-empty"><Text variant="regular-16">Диалог не найден</Text><Button onClick={() => navigate(smsPaths.inbox)}>К сообщениям</Button></div></App>;
+	useEffect(() => {
+		if (keyboard.open && (selecting || searching || sheet || thread?.blocked)) keyboard.close();
+	}, [keyboard.open, selecting, searching, sheet, thread?.blocked]);
+	if (!thread) return <App className={'sms-app' + className}>{blur && <MobileStatusBar />}<div className="sms-empty" style={blur ? { paddingTop: 72 } : undefined}><Text variant="regular-16">Диалог не найден</Text><Button onClick={() => navigate(paths.inbox)}>К сообщениям</Button></div></App>;
 
 	const closeSheet = () => {
 		setSheet(null);
-		if (initialMenu) navigate(threadPath(smsPaths.conversation, id), { replace: true });
+		if (initialMenu) navigate(threadPath(paths.conversation, id), { replace: true });
 	};
 	const back = () => {
 		if (sheet) closeSheet();
+		else if (keyboard.open) keyboard.close();
 		else if (selecting) { setSelecting(false); setSelected([]); }
 		else if (searching) { setSearching(false); setQuery(''); }
-		else navigate(smsPaths.inbox);
+		else navigate(paths.inbox);
 	};
 	const toggle = (messageId: string) => {
 		setSelecting(true);
@@ -79,16 +87,17 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 	};
 	const filtered = thread.messages.filter((message) => matchesQuery(message.text, query));
 	const allSelected = count > 0 && selected.length === count;
-	const submit = (event: React.FormEvent) => {
-		event.preventDefault();
+	const submit = (event?: React.FormEvent) => {
+		event?.preventDefault();
 		if (draft.trim() && !thread.blocked) { sendMessage(id, draft); setDraft(''); }
 	};
-	const forward = () => navigate(smsPaths.compose, { state: { text: thread.messages.filter((message) => selected.includes(message.id)).map((message) => message.text).join('\n') } });
+	const forward = () => navigate(paths.compose, { state: { text: thread.messages.filter((message) => selected.includes(message.id)).map((message) => message.text).join('\n') } });
 
 	return (
-		<App className="sms-app sms-app--conversation" data-status-bar-icons={bars.statusBar} data-nav-bar-icons={bars.navBar ?? 'auto'}
+		<App className={'sms-app sms-app--conversation' + className} data-edge-effects={effects} data-status-bar-icons={blur ? undefined : bars.statusBar} data-nav-bar-icons={blur ? 'auto' : bars.navBar ?? 'auto'}
 			onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) back(); }}>
-			<div className="sms-layout" ref={root}>
+			{blur && <MobileStatusBar />}
+			<div className="sms-layout" ref={blur ? undefined : root}>
 				<header className="sms-chat-header">
 					<IconButton variant="secondary" size={44} aria-label="Назад" onClick={back}><Icon name="chevron-left" width={24} height={24} aria-hidden /></IconButton>
 					{searching ? <Search autoFocus value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск в диалоге" />
@@ -110,12 +119,18 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 					))}
 					{!filtered.length ? <Text as="p" variant="regular-16" color="secondary" className="sms-empty">{searching ? 'Ничего не найдено' : 'Нет сообщений'}</Text> : null}
 				</div>
+				{blur && <>
+					<ScrollEdge edge="top" size="var(--sms-chat-top)" />
+					<ScrollEdge edge="bottom" size="108px" />
+				</>}
 				{selecting ? <SelectionActions count={selected.length} onDelete={() => setSheet('delete-messages')} onForward={forward} />
 					: thread.blocked ? <div className="sms-blocked"><Text variant="regular-14" color="secondary">Контакт заблокирован</Text><Button variant="accent-soft" onClick={() => toggleBlocked(id)}>Разблокировать</Button></div>
 					: <form className="sms-composer" onSubmit={submit}><Field placeholder="Сообщение" aria-label="Сообщение" value={draft} onChange={(event) => setDraft(event.target.value)}
+						inputMode={blur ? 'none' : undefined} onFocus={keyboard.show(setDraft)}
 						trailing={draft.trim() ? <IconButton size={32} variant="accent" type="submit" aria-label="Отправить"><Icon name="send" width={20} height={20} aria-hidden /></IconButton> : undefined} /></form>}
 				{notice ? <div className="sms-notice" role="status">{notice}</div> : null}
 			</div>
+			{keyboard.open && !sheet && !searching && !selecting && !thread.blocked && <PrototypeKeyboard onInsert={keyboard.insert} onClose={keyboard.close} onEnter={() => submit()} />}
 			{sheet ? <BottomSheet title={sheet === 'menu' ? thread.name : sheet === 'contact' ? 'Добавить контакт' : sheet === 'block' ? (thread.blocked ? 'Разблокировать контакт?' : 'Заблокировать контакт?') : sheet === 'delete-thread' ? 'Удалить диалог?' : 'Удалить сообщения?'} appIcon={sheet === 'menu'} onClose={closeSheet}>
 				{sheet === 'menu' ? <div className="sms-menu">
 					<MenuAction title="Добавить контакт" icon="persone-add-outline" onClick={() => { setContactName(thread.initials ? thread.name : ''); setSheet('contact'); }} />
@@ -129,7 +144,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 					<Text as="p" variant="regular-16" color="secondary" className="sms-sheet__copy">{sheet === 'block' ? (thread.blocked ? 'Вы снова сможете отправлять сообщения.' : 'Отправка сообщений будет недоступна.') : 'Действие нельзя отменить.'}</Text>
 					<div className="sms-sheet__buttons"><Button size={52} variant="secondary" onClick={closeSheet}>Отмена</Button>
 						<Button size={52} variant="danger" onClick={() => {
-							if (sheet === 'delete-thread') { deleteThreads([id]); navigate(smsPaths.inbox); }
+							if (sheet === 'delete-thread') { deleteThreads([id]); navigate(paths.inbox); }
 							else if (sheet === 'delete-messages') { deleteMessages(id, selected); setSelecting(false); setSelected([]); closeSheet(); }
 							else { toggleBlocked(id); closeSheet(); }
 						}}>{sheet === 'block' ? (thread.blocked ? 'Разблокировать' : 'Заблокировать') : 'Удалить'}</Button>

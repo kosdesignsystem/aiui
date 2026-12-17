@@ -1,0 +1,47 @@
+.ui-scroll-edge {
+	--scroll-edge-size: 96px;
+	--scroll-edge-radius: 10px;
+	--scroll-edge-color: var(--background-primary);
+	--scroll-edge-direction: to bottom;
+	--scroll-edge-tint: 70%;
+	--scroll-edge-mid-tint: 66%;
+	position: absolute;
+	inset-inline: 0;
+	height: var(--scroll-edge-size);
+	z-index: 1;
+	pointer-events: none;
+}
+.ui-scroll-edge::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(var(--scroll-edge-direction),
+		color-mix(in srgb, var(--scroll-edge-color) var(--scroll-edge-tint), transparent) 0%,
+		color-mix(in srgb, var(--scroll-edge-color) var(--scroll-edge-mid-tint), transparent) 60%,
+		transparent 100%);
+}
+.ui-scroll-edge--top { top: 0; }
+.ui-scroll-edge--bottom { bottom: 0; --scroll-edge-direction: to top; }
+
+/* Blend a single blurred sample into the live content, rather than stacking
+   multiple blur radii. No scroll listener, animation, or full-screen filter. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (mask-image: linear-gradient(black, transparent)) {
+	.ui-scroll-edge::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		-webkit-backdrop-filter: blur(var(--scroll-edge-radius));
+		backdrop-filter: blur(var(--scroll-edge-radius));
+		mask-image: linear-gradient(var(--scroll-edge-direction), #000 0%, #000 65%, transparent 100%);
+	}
+}
+[data-edge-effects='lite'] .ui-scroll-edge::before { display: none; }
+[data-edge-effects='lite'] .ui-scroll-edge { --scroll-edge-tint: 100%; --scroll-edge-mid-tint: 90%; }
+@media (prefers-reduced-transparency: reduce) {
+	.ui-scroll-edge::before { display: none; }
+	.ui-scroll-edge { --scroll-edge-tint: 100%; --scroll-edge-mid-tint: 90%; }
+}
+
+@supports not (((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (mask-image: linear-gradient(black, transparent))) {
+	.ui-scroll-edge { --scroll-edge-tint: 100%; --scroll-edge-mid-tint: 90%; }
+}

@@ -1,0 +1,74 @@
+/* Variant B: the only physical inset is the opaque system navbar.
+   Screens and overlays share one viewport; the keyboard takes real layout space. */
+.sms-app.sms-app--blur {
+	--sms-chat-header-height: 80px;
+	--sms-chat-top: calc(var(--ui-app-statusbar-height) + var(--sms-chat-header-height));
+	padding: 0 0 var(--sms-bottom-inset);
+	background: var(--background-primary);
+}
+.sms-app--blur .sms-layout { overflow: hidden; }
+.sms-app--blur .sms-layout::after { display: none; }
+.sms-app--blur .sms-mobile-status { display: none; }
+.layout--mobile .sms-app--blur .sms-mobile-status {
+	display: block;
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--ui-app-statusbar-height);
+	z-index: 3;
+	pointer-events: none;
+}
+/* The old Messages app's transparent-navbar override stays unchanged. */
+.device-mockup:has(.sms-app--blur) > .device-navbar,
+.layout:has(.sms-app.sms-app--blur) .device-navbar--mobile {
+	background: var(--background-secondary);
+	border: 0;
+	backdrop-filter: none;
+}
+.sms-app--blur .sms-inbox-view,
+.sms-app--blur .sms-compose-contacts {
+	border-radius: 0;
+	min-height: 0;
+	flex: 1 1 0;
+	padding-top: var(--ui-app-statusbar-height);
+}
+.sms-app--blur .sms-thread-list { flex-shrink: 0; padding-bottom: 84px; }
+.sms-app--blur .sms-inbox-view--selecting .sms-thread-list { padding-bottom: 84px; }
+.sms-app--blur .sms-inbox-view--selecting .sms-selection-bar { margin: 0; padding-bottom: 14px; }
+.sms-app--blur .sms-fab { bottom: 16px; }
+.sms-app--blur .sms-actions,
+.sms-app--blur .sms-composer,
+.sms-app--blur .sms-blocked { bottom: 0; }
+.sms-app--blur .sms-notice { bottom: 80px; }
+.sms-app--blur .sms-chat-header {
+	position: absolute;
+	top: var(--ui-app-statusbar-height);
+	inset-inline: 0;
+	height: var(--sms-chat-header-height);
+	z-index: 2;
+}
+.sms-app--blur .sms-chat-scroll {
+	flex: 1 1 0;
+	padding: calc(var(--sms-chat-top) + 10px) 16px 96px;
+	scroll-padding: var(--sms-chat-top) 0 96px;
+}
+.sms-app--blur .sms-layout:has(.sms-blocked) .sms-chat-scroll { padding-bottom: 108px; }
+.sms-app--blur .sms-chat-header + .sms-selection-bar {
+	position: absolute;
+	top: var(--sms-chat-top);
+	inset-inline: 0;
+	z-index: 2;
+	border-radius: 16px;
+	margin: 0 8px;
+	padding: 8px 12px 8px 16px;
+}
+.sms-app--blur .sms-selection-bar + .sms-chat-scroll {
+	border-radius: 0;
+	padding-top: calc(var(--sms-chat-top) + 70px);
+}
+.sms-app--blur .sms-composer .ui-field {
+	/* Opaque input is legible independently of the messages behind it. */
+	--ui-field-background: var(--background-primary);
+}
+.sms-app--blur .sms-compose-contacts { padding-bottom: 84px; }
+.sms-app--blur .sms-compose-fields { flex-shrink: 0; }
+.sms-app--blur .sms-sheet { background: var(--background-primary); }

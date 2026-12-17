@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { App } from '../../ui/App';
 import { Button } from '../../ui/Button';
 import { Cell } from '../../ui/Cell';
@@ -8,11 +8,13 @@ import { Header } from '../../ui/Header';
 import { Icon } from '../../ui/Icon';
 import { IconButton } from '../../ui/IconButton';
 import { List } from '../../ui/List';
+import { ScrollEdge } from '../../ui/ScrollEdge';
+import { useMessagesVariant, MobileStatusBar } from './variant';
 import { Search } from '../../ui/Search';
 import { View } from '../../ui/View';
 import { useSystemBarIcons } from '../Security/systemBars';
 import { BottomSheet, ContactAvatar, SelectionActions, SelectionBar, useLongPress } from './components';
-import { deleteThreads, lastText, markRead, matchesQuery, smsPaths, threadPath, useThreads, type Thread } from './model';
+import { deleteThreads, lastText, markRead, matchesQuery, threadPath, useThreads, type Thread } from './model';
 import './messages.scss';
 
 function ThreadRow({ thread, selected, selecting, onOpen, onSelect }: {
@@ -35,7 +37,7 @@ function ThreadRow({ thread, selected, selecting, onOpen, onSelect }: {
 }
 
 export function MessagesInbox({ selecting = false }: { selecting?: boolean }) {
-	const navigate = useNavigate();
+	const { blur, paths, className, effects, navigate } = useMessagesVariant();
 	const [params] = useSearchParams();
 	const threads = useThreads();
 	const [query, setQuery] = useState('');
@@ -46,36 +48,43 @@ export function MessagesInbox({ selecting = false }: { selecting?: boolean }) {
 	const filtered = threads.filter((thread) => selecting || [thread.name, thread.number ?? '', lastText(thread)].some((value) => matchesQuery(value, query)));
 	const ids = selected.filter((id) => threads.some((thread) => thread.id === id));
 	const allSelected = ids.length > 0 && ids.length === threads.length;
-	const closeSelection = () => navigate(smsPaths.inbox);
+	const closeSelection = () => navigate(paths.inbox);
 	const toggle = (id: string) => {
 		if (!selecting) {
-			navigate(smsPaths.selection + '?selected=' + encodeURIComponent(id));
+			navigate(paths.selection + '?selected=' + encodeURIComponent(id));
 			return;
 		}
 		setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
 	};
 	const open = (id: string) => {
 		markRead(id);
-		navigate(threadPath(smsPaths.conversation, id));
+		navigate(threadPath(paths.conversation, id));
 	};
-	const forward = () => navigate(smsPaths.compose, { state: { text: threads.filter((thread) => ids.includes(thread.id)).map(lastText).filter(Boolean).join('\n') } });
+	const forward = () => navigate(paths.compose, { state: { text: threads.filter((thread) => ids.includes(thread.id)).map(lastText).filter(Boolean).join('\n') } });
+	const heading = <>
+		<Header title="Сообщения" className="sms-title" />
+		{selecting
+			? <SelectionBar count={ids.length} allSelected={allSelected} onToggleAll={() => setSelected(allSelected ? [] : threads.map((thread) => thread.id))} onClose={closeSelection} />
+			: <div className="sms-inbox-search"><Search value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск по сообщениям"
+				inputTrailing={query ? <IconButton size={32} variant="secondary" aria-label="Очистить поиск" onClick={() => setQuery('')}><Icon name="close" aria-hidden /></IconButton> : undefined} /></div>}
+	</>;
 	return (
-		<App className="sms-app sms-app--inbox" data-status-bar-icons={bars.statusBar} data-nav-bar-icons={bars.navBar ?? 'auto'}
+		<App className={'sms-app sms-app--inbox' + className} data-edge-effects={effects} data-status-bar-icons={blur ? undefined : bars.statusBar} data-nav-bar-icons={blur ? 'auto' : bars.navBar ?? 'auto'}
 			onKeyDown={(event) => { if (event.key === 'Escape' && selecting && !confirmDelete && !event.defaultPrevented) closeSelection(); }}>
-			<div ref={root} className="sms-layout">
-				<Header title="Сообщения" className="sms-title" />
-				{selecting
-					? <SelectionBar count={ids.length} allSelected={allSelected} onToggleAll={() => setSelected(allSelected ? [] : threads.map((thread) => thread.id))} onClose={closeSelection} />
-					: <div className="sms-inbox-search"><Search value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск по сообщениям"
-						inputTrailing={query ? <IconButton size={32} variant="secondary" aria-label="Очистить поиск" onClick={() => setQuery('')}><Icon name="close" aria-hidden /></IconButton> : undefined} /></div>}
+			{blur && <MobileStatusBar />}
+			<div ref={blur ? undefined : root} className="sms-layout">
+				{!blur && heading}
 				<View className={'sms-inbox-view' + (selecting ? ' sms-inbox-view--selecting' : '')}>
+					{blur && heading}
 					<List className="sms-thread-list">
 						{filtered.map((thread) => <ThreadRow key={thread.id} thread={thread} selected={ids.includes(thread.id)} selecting={selecting} onOpen={() => open(thread.id)} onSelect={() => toggle(thread.id)} />)}
 					</List>
 					{filtered.length === 0 ? <Text as="p" variant="regular-16" color="secondary" className="sms-empty">{query ? 'Ничего не найдено' : 'Нет сообщений'}</Text> : null}
 				</View>
+				{blur && <ScrollEdge edge="top" size="82px" />}
+				{blur && selecting && <ScrollEdge edge="bottom" size="100px" />}
 				{selecting ? <SelectionActions count={ids.length} onDelete={() => setConfirmDelete(true)} onForward={forward} />
-					: <IconButton size={52} variant="accent" className="sms-fab" aria-label="Новое сообщение" onClick={() => navigate(smsPaths.compose)}>
+					: <IconButton size={52} variant="accent" className="sms-fab" aria-label="Новое сообщение" onClick={() => navigate(paths.compose)}>
 						<Icon name="add" width={24} height={24} aria-hidden />
 					</IconButton>}
 			</div>

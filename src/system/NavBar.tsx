@@ -136,7 +136,7 @@ export function NavBar({ isMobileViewport = false, onHomeLongPress, onOverview }
 				className="nav-button"
 				type="button"
 				aria-label="Назад"
-				onClick={() => navigate(-1)}
+				onClick={() => { if (window.dispatchEvent(new Event('system:back', { cancelable: true }))) navigate(-1); }}
 			>
 				<BackGlyph />
 			</button>
