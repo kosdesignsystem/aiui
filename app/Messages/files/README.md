@@ -10,7 +10,7 @@
 
 ## Запуск Flutter на Mac
 
-Ориентир по SDK и lockfile — Launcher: Flutter **3.41.1**, Dart **3.11.0**. Зависимости зафиксированы в `pubspec.lock` из Launcher с теми же ограничениями (`flutter_svg 2.2.3`, `flutter_lints ^4.0.0`, `http 1.6.0` только в dev); проверить lockfile в целевом SDK.
+Ориентир по SDK и lockfile — Launcher: Flutter **3.41.1**, Dart **3.11.0**. Зависимости зафиксированы в `pubspec.lock`, пересчитанном GitHub Actions на Flutter 3.41.1 с теми же ограничениями, что у Launcher (`flutter_svg 2.2.3`, `flutter_lints ^4.0.0`, `http 1.6.0` только в dev); проверить совместимость lockfile с целевым KOS SDK.
 
 ```sh
 git checkout member/VE

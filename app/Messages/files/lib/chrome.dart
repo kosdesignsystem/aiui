@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 enum MessageVariant { gray, blur, gradient }
+const variantKeys = ['variant-gray', 'variant-blur', 'variant-gradient'];
 const variantLabels = ['Серые плашки', 'Блюр', 'Градиент'];
 const ink = Color(0xFF212529);
 const muted = Color(0x85212529);
@@ -139,7 +140,7 @@ class VariantSwitch extends StatelessWidget {
             color: active ? accent : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
-              key: ValueKey('variant-${MessageVariant.values[i].name}'),
+              key: ValueKey(variantKeys[i]),
               onTap: () => onChanged(MessageVariant.values[i]),
               borderRadius: BorderRadius.circular(12),
               child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),

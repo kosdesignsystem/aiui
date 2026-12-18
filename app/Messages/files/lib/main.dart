@@ -7,7 +7,7 @@ import 'model.dart';
 void main() => runApp(const MessagesApplication());
 
 class MessagesApplication extends StatelessWidget {
-  const MessagesApplication({super.key, this.previewFrame = kIsWeb, this.systemChrome = const bool.fromEnvironment('SMS_DEMO_CHROME', defaultValue: true)});
+  const MessagesApplication({Key? key, this.previewFrame = kIsWeb, this.systemChrome = const bool.fromEnvironment('SMS_DEMO_CHROME', defaultValue: true)}) : super(key: key);
   final bool previewFrame, systemChrome;
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -52,7 +52,7 @@ enum _Page { inbox, chat, compose }
 enum _Sheet { menu, deleteThreads, deleteMessages, deleteChat, block, contact, overview }
 
 class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({super.key, this.systemChrome = true});
+  const MessagesScreen({Key? key, this.systemChrome = true}) : super(key: key);
   final bool systemChrome;
   @override
   State<MessagesScreen> createState() => _MessagesScreenState();
@@ -119,11 +119,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
     c.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: start + value.length));
   }
   void enterKey() {
-    if (keyboardTarget == draft && page == _Page.chat) send();
-    else if (keyboardTarget == draft && page == _Page.compose) submitCompose();
-    else if (keyboardTarget == contactName) saveContact();
-    else if (keyboardTarget == recipient) showKeyboard(draft, draftFocus);
-    else hideKeyboard();
+    if (keyboardTarget == draft && page == _Page.chat) {
+      send();
+    } else if (keyboardTarget == draft && page == _Page.compose) {
+      submitCompose();
+    } else if (keyboardTarget == contactName) {
+      saveContact();
+    } else if (keyboardTarget == recipient) {
+      showKeyboard(draft, draftFocus);
+    } else {
+      hideKeyboard();
+    }
   }
   void openChat(SmsThread t) {
     hideKeyboard();
@@ -279,8 +285,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           borderRadius: BorderRadius.circular(16),
           onTap: () {
             if (contact) { recipient.text = t.number ?? t.name; showKeyboard(draft, draftFocus); }
-            else if (selecting) select(t.id);
-            else openChat(t);
+            else if (selecting) { select(t.id); }
+            else { openChat(t); }
           },
           onLongPress: contact ? null : () => select(t.id),
           child: ConstrainedBox(
@@ -419,7 +425,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         child: results.isEmpty ? Center(child: Text(searching ? 'Ничего не найдено' : 'Нет сообщений', style: const TextStyle(color: muted)))
           : ListView.builder(
             key: const ValueKey('chat-scroll'), controller: chatScroll, reverse: true,
-            padding: EdgeInsets.fromLTRB(16, (edgeMode ? chatTop + selectedHeight : 0) + 10, t.blocked ? 108 : 96),
+            padding: EdgeInsets.fromLTRB(16, (edgeMode ? chatTop + selectedHeight : 0) + 10, 16, t.blocked ? 108 : 96),
             itemCount: results.length,
             itemBuilder: (context, i) {
               final j = results.length - 1 - i;
