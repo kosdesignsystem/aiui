@@ -1,0 +1,10 @@
+{
+  "name": "Сообщения",
+  "short_name": "Сообщения",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#F7F8FA",
+  "description": "Три варианта экрана сообщений",
+  "orientation": "any"
+}

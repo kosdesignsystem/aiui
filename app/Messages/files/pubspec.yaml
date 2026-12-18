@@ -1,0 +1,52 @@
+name: messages
+description: Native Flutter port of AI UI Messages with three scroll-edge variants.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=2.12.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: 2.2.3
+
+dev_dependencies:
+  http: 1.6.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets-manifest.json
+    - assets/svg/add.svg
+    - assets/svg/block.svg
+    - assets/svg/chevron-down.svg
+    - assets/svg/chevron-left.svg
+    - assets/svg/close.svg
+    - assets/svg/delete-outline.svg
+    - assets/svg/done-all.svg
+    - assets/svg/nav-back.svg
+    - assets/svg/nav-home.svg
+    - assets/svg/nav-overview.svg
+    - assets/svg/persone-add-outline.svg
+    - assets/svg/persone.svg
+    - assets/svg/phone-outline.svg
+    - assets/svg/search.svg
+    - assets/svg/send.svg
+    - assets/svg/status-battery.svg
+    - assets/svg/status-done-outline.svg
+    - assets/svg/status-network.svg
+    - assets/svg/status-wifi.svg
+    - assets/app_icons/sms.png
+  fonts:
+    - family: Kaspersky Sans Text
+      fonts:
+        - asset: assets/fonts/KasperskySansText-Regular.woff2
+          weight: 400
+        - asset: assets/fonts/KasperskySansText-Medium.woff2
+          weight: 500
+        - asset: assets/fonts/KasperskySansText-SemiBold.woff2
+          weight: 600

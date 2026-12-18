@@ -1,0 +1,32 @@
+name: Flutter Messages checks
+on:
+  push:
+    branches: [member/VE]
+    paths:
+      - 'app/Messages/**'
+      - '.github/workflows/flutter-messages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/Messages/files
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.1'
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --no-pub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: messages-flutter-web
+          path: app/Messages/files/build/web
