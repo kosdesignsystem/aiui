@@ -69,5 +69,5 @@ WOFF2 сохранён оригинальным, как в Launcher; подде�
 ## Статус проверки
 
 - Оригиналы и контрольные суммы: 23/23, совпадают. Из корня репозитория: `python3 app/Messages/files/tool/verify_assets.py app/Messages/files/assets-manifest.json --repo-root . --app-root app/Messages/files`.
-- Flutter/Dart и KOS SDK на рабочей машине агента не обнаружены. Локальная Flutter-сборка, запуск и KPA не подтверждены. Сценарные тесты и web-сборка поставлены в отдельный CI workflow.
+- Flutter 3.41.1 / Dart 3.11.0: GitHub Actions [проверка 50276756378](https://github.com/kosdesignsystem/aiui/actions/runs/50276756378), commit `937e70b36f6c9421c72bcdc18fbb2367611855b7`: `flutter pub get --enforce-lockfile`, `flutter analyze --no-fatal-infos`, `flutter test` (2 теста), `flutter build web --no-pub` — успешно. [Web-артефакт](https://github.com/kosdesignsystem/aiui/actions/runs/50276756378/artifacts/17218015882) сформирован. Локальный интерактивный запуск Flutter в Chrome не проверялся; KOS SDK на рабочей машине отсутствует, KPA не собран.
 - Реальные SMS, звонки, системные сервисы и измерение производительности не проверялись. На устройство передаются исходники прототипа, не готовый бинарный пакет.
