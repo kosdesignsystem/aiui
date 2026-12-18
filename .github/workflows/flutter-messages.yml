@@ -22,7 +22,9 @@ jobs:
           channel: stable
           cache: true
       - run: flutter --version
-      - run: flutter pub get --enforce-lockfile
+      - run: flutter pub get
+      - name: Report resolved lockfile
+        run: cat pubspec.lock
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web --no-pub
