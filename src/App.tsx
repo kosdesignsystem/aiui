@@ -15,6 +15,8 @@ import {
 } from './web/registry';
 import { resetGoalSetupModalSessionState } from './web/Reminders/session';
 import { Text } from './ui/Fonts';
+import { MessagesPreview } from './web/Messages/preview';
+import { getMessagesVariant, withMessagesVariant, isLegacyMessagesApp } from './web/Messages/variantConfig';
 import './app.scss';
 
 const defaultScreenPath = getDefaultAppScreenPath(appRegistry);
@@ -40,6 +42,13 @@ type AppScreenProps = {
 
 function AppScreen({ isMobile = false }: AppScreenProps) {
 	const { appId, screenId } = useParams();
+	const location = useLocation();
+	if (isLegacyMessagesApp(appId) && screenId) {
+		return <Navigate to={withMessagesVariant(
+			'/app/Messages/' + screenId + location.search,
+			getMessagesVariant(location.pathname, location.search),
+		)} replace state={location.state} />;
+	}
 	const match = findAppScreen(appRegistry, appId, screenId);
 
 	if (!match) {
@@ -56,6 +65,10 @@ function AppScreen({ isMobile = false }: AppScreenProps) {
 	}
 
 	const ScreenComponent = match.screen.Component;
+
+	if (appId === 'Messages') {
+		return <MessagesPreview isMobile={isMobile}><ScreenComponent /></MessagesPreview>;
+	}
 
 	if (isMobile) {
 		return <ScreenComponent />;
@@ -159,7 +172,9 @@ function Navigation({ theme, onThemeChange, onNavigate }: NavigationProps) {
 										key={`${app.id}-${flow.id}-${screen.id}`}
 										variant={isActive ? 'primary' : 'default'}
 										onClick={() => {
-											navigate(routePath);
+											navigate(app.id === 'Messages' && location.pathname.startsWith('/app/Messages/')
+												? withMessagesVariant(routePath, getMessagesVariant(location.pathname, location.search))
+												: routePath);
 											onNavigate?.();
 										}}
 										title={<Text variant="regular-18">{screen.title}</Text>}

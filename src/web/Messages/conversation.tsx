@@ -50,7 +50,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 	const [notice, setNotice] = useState('');
 	const scroll = useRef<HTMLDivElement>(null);
 	const root = useRef<HTMLDivElement>(null);
-	const bars = useSystemBarIcons(root, [sheet]);
+	const bars = useSystemBarIcons(root, [sheet, blur]);
 	const count = thread?.messages.length ?? 0;
 
 	useEffect(() => {
@@ -66,7 +66,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 	useEffect(() => {
 		if (keyboard.open && (selecting || searching || sheet || thread?.blocked)) keyboard.close();
 	}, [keyboard.open, selecting, searching, sheet, thread?.blocked]);
-	if (!thread) return <App className={'sms-app' + className}>{blur && <MobileStatusBar />}<div className="sms-empty" style={blur ? { paddingTop: 72 } : undefined}><Text variant="regular-16">Диалог не найден</Text><Button onClick={() => navigate(paths.inbox)}>К сообщениям</Button></div></App>;
+	if (!thread) return <App className={'sms-app' + className}><MobileStatusBar /><div className="sms-empty" style={blur ? { paddingTop: 72 } : undefined}><Text variant="regular-16">Диалог не найден</Text><Button onClick={() => navigate(paths.inbox)}>К сообщениям</Button></div></App>;
 
 	const closeSheet = () => {
 		setSheet(null);
@@ -96,7 +96,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 	return (
 		<App className={'sms-app sms-app--conversation' + className} data-edge-effects={effects} data-status-bar-icons={blur ? undefined : bars.statusBar} data-nav-bar-icons={blur ? 'auto' : bars.navBar ?? 'auto'}
 			onKeyDown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented) back(); }}>
-			{blur && <MobileStatusBar />}
+			<MobileStatusBar />
 			<div className="sms-layout" ref={blur ? undefined : root}>
 				<header className="sms-chat-header">
 					<IconButton variant="secondary" size={44} aria-label="Назад" onClick={back}><Icon name="chevron-left" width={24} height={24} aria-hidden /></IconButton>

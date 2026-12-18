@@ -1,0 +1,69 @@
+.messages-preview {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	padding: 16px;
+	height: 100%;
+	min-height: 0;
+	background: var(--background-primary);
+}
+.messages-preview__toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	gap: 4px;
+	max-width: 100%;
+	padding: 4px;
+	border-radius: 16px;
+	background: var(--background-secondary);
+}
+.messages-preview__toolbar .ui-button {
+	min-width: 0;
+	padding-inline: 14px;
+}
+.messages-preview__device {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 1 800px;
+	min-height: 0;
+	width: 100%;
+}
+.messages-preview__device .device-mockup {
+	height: 800px;
+	max-height: 100%;
+	flex: 0 0 auto;
+}
+/* Retain the scroll offset when moving header content into or out of the scrollport. */
+.messages-preview .sms-inbox-view,
+.messages-preview .sms-chat-scroll,
+.messages-preview .sms-compose-contacts { overflow-anchor: none; }
+.messages-preview--mobile {
+	align-items: stretch;
+	justify-content: flex-start;
+	padding: 0;
+	gap: 0;
+}
+.messages-preview--mobile .messages-preview__toolbar {
+	border-radius: 0;
+	width: 100%;
+	padding: 6px;
+}
+.messages-preview--mobile .messages-preview__toolbar .ui-button {
+	flex: 1 1 auto;
+	padding-inline: 6px;
+	font-size: 14px;
+}
+.messages-preview__mobile-screen {
+	position: relative;
+	flex: 1 1 0;
+	min-height: 0;
+	width: 100%;
+}
+
+/* A coarse-pointer tablet is also treated as a mobile preview by App. */
+.layout--mobile:has(.messages-preview) { display: block; }
+.layout--mobile:has(.messages-preview) .layout__content { height: 100%; }

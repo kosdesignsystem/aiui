@@ -1,25 +1,18 @@
 import { useLocation, useNavigate, type NavigateOptions } from 'react-router-dom';
 import { StatusBar } from '../../system/StatusBar';
 import { smsPaths } from './model';
+import { getMessagesVariant, withMessagesVariant } from './variantConfig';
 import './blur.scss';
 
 export function useMessagesVariant() {
 	const location = useLocation();
 	const routerNavigate = useNavigate();
-	const liteRoute = location.pathname.startsWith('/app/MessagesLite/');
-	const blur = liteRoute || location.pathname.startsWith('/app/MessagesBlur/');
-	const lite = liteRoute || (blur && new URLSearchParams(location.search).get('effects') === 'lite');
-	const base = liteRoute ? '/app/MessagesLite' : '/app/MessagesBlur';
-	const paths = blur ? {
-		inbox: base + '/inbox',
-		selection: base + '/selection',
-		conversation: base + '/conversation',
-		menu: base + '/menu',
-		compose: base + '/compose',
-	} : smsPaths;
+	const variant = getMessagesVariant(location.pathname, location.search);
+	const blur = variant !== 'gray';
+	const lite = variant === 'gradient';
 	return {
-		blur, paths, lite,
-		navigate: (to: string, options?: NavigateOptions) => routerNavigate(lite && !liteRoute ? to + (to.includes('?') ? '&' : '?') + 'effects=lite' : to, options),
+		variant, blur, paths: smsPaths, lite,
+		navigate: (to: string, options?: NavigateOptions) => routerNavigate(withMessagesVariant(to, variant), options),
 		className: blur ? ' sms-app--blur' : '',
 		effects: lite ? 'lite' : undefined,
 	};

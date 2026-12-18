@@ -44,7 +44,7 @@ export function MessagesInbox({ selecting = false }: { selecting?: boolean }) {
 	const [selected, setSelected] = useState<string[]>(() => selecting ? [params.get('selected') ?? 'pavel'] : []);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
-	const bars = useSystemBarIcons(root, [confirmDelete]);
+	const bars = useSystemBarIcons(root, [confirmDelete, blur]);
 	const filtered = threads.filter((thread) => selecting || [thread.name, thread.number ?? '', lastText(thread)].some((value) => matchesQuery(value, query)));
 	const ids = selected.filter((id) => threads.some((thread) => thread.id === id));
 	const allSelected = ids.length > 0 && ids.length === threads.length;
@@ -71,7 +71,7 @@ export function MessagesInbox({ selecting = false }: { selecting?: boolean }) {
 	return (
 		<App className={'sms-app sms-app--inbox' + className} data-edge-effects={effects} data-status-bar-icons={blur ? undefined : bars.statusBar} data-nav-bar-icons={blur ? 'auto' : bars.navBar ?? 'auto'}
 			onKeyDown={(event) => { if (event.key === 'Escape' && selecting && !confirmDelete && !event.defaultPrevented) closeSelection(); }}>
-			{blur && <MobileStatusBar />}
+			<MobileStatusBar />
 			<div ref={blur ? undefined : root} className="sms-layout">
 				{!blur && heading}
 				<View className={'sms-inbox-view' + (selecting ? ' sms-inbox-view--selecting' : '')}>

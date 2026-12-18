@@ -15,8 +15,8 @@
 }
 .sms-app--blur:has(.sms-keyboard) .sms-layout { border-radius: 0; }
 .sms-app--blur .sms-layout::after { display: none; }
-.sms-app--blur .sms-mobile-status { display: none; }
-.layout--mobile .sms-app--blur .sms-mobile-status {
+.sms-app .sms-mobile-status { display: none; }
+.layout--mobile .sms-app .sms-mobile-status {
 	display: block;
 	position: absolute;
 	inset: 0 0 auto;

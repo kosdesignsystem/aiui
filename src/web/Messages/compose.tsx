@@ -41,7 +41,7 @@ export default function ComposePage() {
 	</>;
 	return (
 		<App className={'sms-app sms-app--compose' + className} data-edge-effects={effects} onKeyDown={(event) => { if (blur && keyboard.open && event.key === 'Escape') keyboard.close(); }}>
-			{blur && <MobileStatusBar />}
+			<MobileStatusBar />
 			<form className="sms-layout" onSubmit={submit}>
 				{!blur && fields}
 				<View className="sms-compose-contacts">{blur && fields}<List title="Контакты">{contacts.map((thread) =>

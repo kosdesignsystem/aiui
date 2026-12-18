@@ -39,11 +39,15 @@ export function usePrototypeKeyboard(enabled: boolean) {
 		});
 	};
 	useEffect(() => {
+		if (!enabled) {
+			if (open) close();
+			return;
+		}
 		if (!open) return;
 		const back = (event: Event) => { event.preventDefault(); close(); };
 		window.addEventListener('system:back', back);
 		return () => window.removeEventListener('system:back', back);
-	}, [open]);
+	}, [open, enabled]);
 	return { open: enabled && open, show, close, insert };
 }
 
