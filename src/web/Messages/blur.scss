@@ -1,7 +1,7 @@
 /* Variant B: the only physical inset is the opaque system navbar.
    Screens and overlays share one viewport; the keyboard takes real layout space. */
 .sms-app.sms-app--blur {
-	--sms-chat-header-height: 80px;
+	--sms-chat-header-height: 48px;
 	--sms-chat-top: calc(var(--ui-app-statusbar-height) + var(--sms-chat-header-height));
 	padding: 0 0 var(--sms-bottom-inset);
 	--sms-content-corner: 24px;
@@ -53,6 +53,11 @@
 	inset-inline: 0;
 	height: var(--sms-chat-header-height);
 	z-index: 2;
+}
+/* Keep the inline search inside the compact header, too. */
+.sms-app--blur .sms-chat-header .ui-search__field {
+	min-height: 44px;
+	padding: 8px 12px;
 }
 .sms-app--blur .sms-chat-scroll {
 	flex: 1 1 0;
