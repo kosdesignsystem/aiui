@@ -10,6 +10,8 @@ const muted = Color(0x85212529);
 const white = Color(0xFFFFFFFF);
 const surface = Color(0xFFF7F8FA);
 const avatarSurface = Color(0xFFF4F4F5);
+// Opaque equivalent of the DS primary icon-button fill over background-secondary.
+const controlSurface = Color(0xFFEEF0F2);
 const accent = Color(0xFF2A83F2);
 const accentSoft = Color(0xFFDDEBFD);
 const border = Color(0x1F212529);
@@ -86,21 +88,33 @@ class NavigationChrome extends StatelessWidget {
   );
 }
 
+/// DS View surface. The gray profile clips the scroll viewport on all four
+/// corners; overlays share the same child tree but keep a rectangular viewport.
+class DsContentPanel extends StatelessWidget {
+  const DsContentPanel({Key? key, required this.rounded, required this.child}) : super(key: key);
+  final bool rounded;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(rounded ? 24 : 0),
+    child: ColoredBox(color: white, child: child),
+  );
+}
+
 /// One bounded backdrop filter per edge; the tint fades toward the content.
-/// Gradient and gray variants never instantiate a BackdropFilter.
+/// Only overlay profiles use this widget; gray has no edge effect at all.
 class ScrollEdge extends StatelessWidget {
-  const ScrollEdge({Key? key, required this.height, required this.variant, this.top = true, this.grayBottom = false}) : super(key: key);
+  const ScrollEdge({Key? key, required this.height, required this.variant, this.top = true}) : super(key: key);
   final double height;
   final MessageVariant variant;
-  final bool top, grayBottom;
+  final bool top;
   @override
   Widget build(BuildContext context) {
+    if (variant == MessageVariant.gray) return const SizedBox.shrink();
     final reduceTransparency = MediaQuery.of(context).disableAnimations ||
         const bool.fromEnvironment('SMS_DISABLE_BLUR');
     final blur = variant == MessageVariant.blur && !reduceTransparency;
-    final colors = grayBottom
-        ? const [surface, surface, Color(0x00FFFFFF)]
-        : blur ? const [Color(0xB3FFFFFF), Color(0xA8FFFFFF), Color(0x00FFFFFF)]
+    final colors = blur ? const [Color(0xB3FFFFFF), Color(0xA8FFFFFF), Color(0x00FFFFFF)]
         : const [white, Color(0xE6FFFFFF), Color(0x00FFFFFF)];
     final tint = DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
       begin: top ? Alignment.topCenter : Alignment.bottomCenter,

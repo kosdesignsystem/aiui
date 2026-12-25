@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from './lib/cn';
 import './View.scss';
 
@@ -6,10 +6,10 @@ export type ViewProps = HTMLAttributes<HTMLElement> & {
 	children: ReactNode;
 };
 
-export function View({ children, className, ...props }: ViewProps) {
+export const View = forwardRef<HTMLElement, ViewProps>(function View({ children, className, ...props }, ref) {
 	return (
-		<main {...props} className={cn('ui-view', className)}>
+		<main {...props} ref={ref} className={cn('ui-view', className)}>
 			{children}
 		</main>
 	);
-}
+});

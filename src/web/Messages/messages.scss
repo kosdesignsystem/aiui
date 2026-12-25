@@ -2,8 +2,6 @@
 	color: var(--content-primary);
 	isolation: isolate;
 	--sms-bottom-inset: calc(var(--ui-app-navbar-height) + env(safe-area-inset-bottom, 0px));
-	--sms-gradient-height: calc(var(--sms-bottom-inset) + 72px);
-	--sms-gradient-solid-to: calc(var(--sms-bottom-inset) + 8px);
 	padding-bottom: 0;
 }
 .sms-app .sms-layout {
@@ -13,33 +11,13 @@
 	flex: 1 1 auto;
 	min-height: 0;
 }
-/* The app paints the area beneath the system navigation. Scrolling surfaces
-   run to the screen edge; the gradient never intercepts scrolling or taps. */
-.sms-layout::after {
-	content: '';
-	position: absolute;
-	inset-inline: 0;
-	bottom: 0;
-	height: var(--sms-gradient-height);
-	background: linear-gradient(
-		to top,
-		var(--background-secondary) 0%,
-		var(--background-secondary) var(--sms-bottom-inset),
-		color-mix(in srgb, var(--background-secondary) 96%, transparent) var(--sms-gradient-solid-to),
-		color-mix(in srgb, var(--background-primary) 0%, transparent) 100%
-	);
-	z-index: 1;
-	pointer-events: none;
-}
-.sms-app--conversation,
-.sms-app--compose,
-.sms-app--inbox:has(.sms-actions) {
-	--sms-gradient-height: calc(var(--sms-bottom-inset) + 112px);
-	--sms-gradient-solid-to: calc(var(--sms-bottom-inset) + 64px);
-}
+/* The DS profile reserves its own navigation area; only the two overlay
+   profiles use ScrollEdge. The navbar is solid in every profile. */
+.device-mockup:has(.sms-app) > .device-navbar,
 .layout:has(.sms-app) .device-navbar--mobile {
-	background: transparent;
-	border-top: 0;
+	background: var(--background-secondary);
+	border: 0;
+	border-radius: 0 0 32px 32px;
 	backdrop-filter: none;
 }
 .sms-title { flex: 0 0 auto; }
@@ -210,6 +188,10 @@
 .sms-chat-header__contact:focus-visible { outline: 2px solid var(--accent-primary); }
 .sms-chat-scroll {
 	flex: 1 1 auto;
+	display: block;
+	height: auto;
+	border: 0;
+	border-radius: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: none;
@@ -311,7 +293,7 @@
 	overflow: auto;
 	padding: 16px 16px calc(var(--sms-bottom-inset) + 8px);
 	border-radius: 24px 24px 0 0;
-	background: linear-gradient(var(--background-modal), var(--background-secondary));
+	background: var(--background-modal);
 	outline: none;
 }
 .sms-sheet__header {
@@ -353,6 +335,46 @@
 	overscroll-behavior: contain;
 	scrollbar-width: none;
 }
+
+/* Gray / DS: separate opaque panels in normal flex layout.
+   No gradient, backdrop filter, mask, or scrolling behind controls. */
+.sms-app:not(.sms-app--blur) {
+	padding-bottom: var(--sms-bottom-inset);
+	background: var(--background-secondary);
+}
+.sms-app:not(.sms-app--blur) .sms-inbox-view,
+.sms-app:not(.sms-app--blur) .sms-chat-scroll,
+.sms-app:not(.sms-app--blur) .sms-compose-contacts {
+	border-radius: 24px;
+	border: 0;
+	background: var(--background-primary);
+}
+.sms-app:not(.sms-app--blur) .sms-thread-list { padding-bottom: 80px; }
+.sms-app:not(.sms-app--blur) .sms-inbox-view--selecting .sms-thread-list { padding-bottom: 12px; }
+.sms-app:not(.sms-app--blur) .sms-fab { bottom: 16px; }
+.sms-app:not(.sms-app--blur) .sms-chat-header {
+	padding: 0 6px 0 16px;
+	background: var(--background-secondary);
+}
+.sms-app:not(.sms-app--blur) .sms-chat-header > .ui-icon-button:first-child { margin-right: 16px; }
+.sms-app:not(.sms-app--blur) .sms-chat-scroll { padding: 10px 16px 8px; }
+.sms-app:not(.sms-app--blur) .sms-layout:has(.sms-blocked) .sms-chat-scroll { padding-bottom: 8px; }
+.sms-app:not(.sms-app--blur) .sms-chat-header + .sms-selection-bar {
+	margin: 0 8px 8px;
+	padding: 6px 14px 6px 16px;
+	border-radius: 16px;
+}
+.sms-app:not(.sms-app--blur) .sms-actions,
+.sms-app:not(.sms-app--blur) .sms-composer,
+.sms-app:not(.sms-app--blur) .sms-blocked {
+	position: static;
+	flex: 0 0 auto;
+	background: var(--background-secondary);
+}
+.sms-app:not(.sms-app--blur) .sms-composer { padding: 12px 12px 0; }
+.sms-app:not(.sms-app--blur) .sms-notice { bottom: 86px; }
+.sms-app:not(.sms-app--blur) .sms-compose-contacts { padding-bottom: 12px; }
+.sms-app:not(.sms-app--blur) .sms-sheet { background: var(--background-modal); }
 
 @media (prefers-reduced-motion: reduce) {
 	.sms-app * { scroll-behavior: auto; }

@@ -327,7 +327,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Widget inboxHeading() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const Padding(padding: EdgeInsets.fromLTRB(24, 32, 24, 16), child: Text('Сообщения', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w600, height: 1.1))),
+    Padding(padding: EdgeInsets.fromLTRB(24, edgeMode ? 32 : 40, 24, 16), child: Text('Сообщения', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w600, height: edgeMode ? 1.1 : 1))),
     if (selecting) selectionBar(threads.map((t) => t.id))
     else Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 12), child: field(inboxQuery, inboxFocus, 'Поиск', search: true,
       trailing: inboxQuery.text.isNotEmpty ? GlyphButton('close', label: 'Очистить поиск', size: 32, onTap: inboxQuery.clear) : null)),
@@ -336,26 +336,26 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Widget inbox() {
     final results = threads.where((t) => selecting || [t.name, t.number ?? '', t.lastText].any((v) => matches(v, inboxQuery.text))).toList();
     // If gray, the heading is a fixed sibling. In the other profiles it scrolls.
-    final fixedHeadingHeight = selecting ? 148.0 : 168.0;
+    final fixedHeadingHeight = selecting ? 152.0 : 172.0;
     return Stack(fit: StackFit.expand, children: [
       ColoredBox(color: edgeMode ? white : surface),
       Positioned.fill(top: edgeMode ? 0 : status + fixedHeadingHeight,
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(edgeMode ? 0 : 24)),
-          child: ColoredBox(color: white, child: CustomScrollView(
+        bottom: !edgeMode && selecting ? 68 : 0,
+        child: DsContentPanel(
+          key: const ValueKey('inbox-content-panel'), rounded: !edgeMode,
+          child: CustomScrollView(
             key: const ValueKey('inbox-scroll'), controller: inboxScroll,
             slivers: [
               if (edgeMode) SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: status), child: inboxHeading())),
               const SliverToBoxAdapter(child: SizedBox(height: 20)),
               if (results.isEmpty) SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(inboxQuery.text.isEmpty ? 'Нет сообщений' : 'Ничего не найдено', style: const TextStyle(color: muted, fontSize: 16))))),
               SliverList(delegate: SliverChildBuilderDelegate((context, i) => threadRow(results[i]), childCount: results.length)),
-              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              SliverToBoxAdapter(child: SizedBox(height: edgeMode ? 100 : selecting ? 12 : 80)),
             ],
-          )),
+          ),
         )),
       if (edgeMode) Positioned(top: 0, left: 0, right: 0, child: ScrollEdge(height: status + 42, variant: variant)),
       if (!edgeMode) Positioned(top: status, left: 0, right: 0, child: inboxHeading()),
-      if (!edgeMode) Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 80, variant: variant, top: false, grayBottom: true)),
       if (selecting) ...[
         if (edgeMode) Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 100, variant: variant, top: false)),
         Positioned(bottom: 0, left: 0, right: 0, child: actions(() => showSheet(_Sheet.deleteThreads))),
@@ -368,10 +368,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   Widget chatHeader(SmsThread t) => Container(
     key: const ValueKey('chat-header'), height: headerHeight,
-    color: edgeMode ? Colors.transparent : white,
-    padding: const EdgeInsets.symmetric(horizontal: 10),
+    color: edgeMode ? Colors.transparent : surface,
+    padding: edgeMode ? const EdgeInsets.symmetric(horizontal: 10) : const EdgeInsets.only(left: 16, right: 6),
     child: Row(children: [
-      GlyphButton('chevron-left', label: 'Назад', onTap: back),
+      GlyphButton('chevron-left', label: 'Назад', onTap: back, background: edgeMode ? Colors.transparent : controlSurface),
+      if (!edgeMode) const SizedBox(width: 16),
       if (searching)
         Expanded(child: field(chatQuery, chatSearchFocus, 'Поиск в диалоге', search: true, compact: edgeMode,
           trailing: chatQuery.text.isNotEmpty ? GlyphButton('close', label: 'Очистить поиск', size: 32, onTap: chatQuery.clear) : null))
@@ -418,25 +419,29 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final t = current!;
     final results = t.messages.where((m) => matches(m.text, chatQuery.text)).toList();
     final selectedHeight = selecting ? 64.0 : 0.0;
+    final grayFooterHeight = selecting ? 68.0 : t.blocked ? 100.0 : 72.0;
     return Stack(fit: StackFit.expand, children: [
-      const ColoredBox(color: white),
+      ColoredBox(color: edgeMode ? white : surface),
       Positioned.fill(
         top: edgeMode ? 0 : chatTop + selectedHeight,
-        child: results.isEmpty ? Center(child: Text(searching ? 'Ничего не найдено' : 'Нет сообщений', style: const TextStyle(color: muted)))
+        bottom: edgeMode ? 0 : grayFooterHeight,
+        child: DsContentPanel(key: const ValueKey('chat-content-panel'), rounded: !edgeMode,
+          child: results.isEmpty ? Center(child: Text(searching ? 'Ничего не найдено' : 'Нет сообщений', style: const TextStyle(color: muted)))
           : ListView.builder(
             key: const ValueKey('chat-scroll'), controller: chatScroll, reverse: true,
-            padding: EdgeInsets.fromLTRB(16, (edgeMode ? chatTop + selectedHeight : 0) + 10, 16, t.blocked ? 108 : 96),
+            padding: EdgeInsets.fromLTRB(16, (edgeMode ? chatTop + selectedHeight : 0) + 10, 16, edgeMode ? (t.blocked ? 108 : 96) : 8),
             itemCount: results.length,
             itemBuilder: (context, i) {
               final j = results.length - 1 - i;
               return bubble(results[j], j == 0 || results[j-1].date != results[j].date);
             },
           ),
+        ),
       ),
       if (edgeMode) ...[
         Positioned(top: 0, left: 0, right: 0, child: ScrollEdge(height: chatTop, variant: variant)),
         Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 108, variant: variant, top: false)),
-      ] else Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 112, variant: variant, top: false, grayBottom: true)),
+      ],
       Positioned(top: status, left: 0, right: 0, child: chatHeader(t)),
       if (selecting) Positioned(top: chatTop, left: 8, right: 8, child: selectionBar(t.messages.map((m) => m.id))),
       if (selecting) Positioned(bottom: 0, left: 0, right: 0, child: actions(() => showSheet(_Sheet.deleteMessages)))
@@ -446,7 +451,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         ActionButton('Разблокировать', background: accentSoft, color: accent, onTap: () => setState(() => t.blocked = false)),
         const SizedBox(height: 12),
       ]))
-      else Positioned(bottom: 12, left: 12, right: 12, child: field(draft, draftFocus, 'Сообщение',
+      else Positioned(bottom: edgeMode ? 12 : 0, left: 12, right: 12, child: field(draft, draftFocus, 'Сообщение',
         trailing: draft.text.trim().isEmpty ? null : GlyphButton('send', label: 'Отправить', size: 32, iconSize: 20, color: white, background: accent, onTap: send))),
       if (notice != null) Positioned(left: 12, right: 12, bottom: 86, child: Material(
         color: surface, borderRadius: BorderRadius.circular(12), child: Padding(padding: const EdgeInsets.all(12), child: Text(notice!, textAlign: TextAlign.center)))),
@@ -469,25 +474,26 @@ class _MessagesScreenState extends State<MessagesScreen> {
     // fields stay scrollable instead of clipping; the two edge variants always scroll.
     return Stack(fit: StackFit.expand, children: [
       ColoredBox(color: edgeMode ? white : surface),
-      Positioned.fill(top: edgeMode ? 0 : status, child: ClipRRect(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(edgeMode ? 0 : 24)),
-        child: LayoutBuilder(builder: (context, box) {
+      Positioned.fill(top: edgeMode ? 0 : status, bottom: edgeMode ? 0 : 68, child:
+        LayoutBuilder(builder: (context, box) {
           final pinned = !edgeMode && box.maxHeight >= 380;
           return Column(children: [
             if (pinned) composeHeading(),
-            Expanded(key: const ValueKey('compose-scroll-container'), child: CustomScrollView(controller: composeScroll, slivers: [
+            Expanded(key: const ValueKey('compose-scroll-container'), child: DsContentPanel(
+              key: const ValueKey('compose-content-panel'), rounded: !edgeMode,
+              child: CustomScrollView(controller: composeScroll, slivers: [
               if (!pinned) SliverToBoxAdapter(child: Padding(padding: EdgeInsets.only(top: edgeMode ? status : 0), child: composeHeading())),
               const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.fromLTRB(24, 8, 24, 12), child: Text('Контакты', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)))),
               SliverList(delegate: SliverChildBuilderDelegate((context, i) => threadRow(contacts[i], contact: true), childCount: contacts.length)),
-              const SliverToBoxAdapter(child: SizedBox(height: 84)),
-            ])),
+              SliverToBoxAdapter(child: SizedBox(height: edgeMode ? 84 : 12)),
+            ]))),
           ]);
         }),
-      )),
+      ),
       if (edgeMode) ...[
         Positioned(top: 0, left: 0, right: 0, child: ScrollEdge(height: status + 42, variant: variant)),
         Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 96, variant: variant, top: false)),
-      ] else Positioned(bottom: 0, left: 0, right: 0, child: ScrollEdge(height: 96, variant: variant, top: false, grayBottom: true)),
+      ],
       Positioned(left: 8, right: 8, bottom: 8, child: ActionButton(draft.text.trim().isEmpty ? 'Открыть диалог' : 'Отправить', onTap: recipient.text.trim().isEmpty ? null : submitCompose)),
     ]);
   }

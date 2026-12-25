@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { App } from '../../ui/App';
+import { View } from '../../ui/View';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Text } from '../../ui/Fonts';
@@ -48,7 +49,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 	const [sheet, setSheet] = useState<Sheet>(initialMenu ? 'menu' : null);
 	const [contactName, setContactName] = useState('');
 	const [notice, setNotice] = useState('');
-	const scroll = useRef<HTMLDivElement>(null);
+	const scroll = useRef<HTMLElement>(null);
 	const root = useRef<HTMLDivElement>(null);
 	const bars = useSystemBarIcons(root, [sheet, blur]);
 	const count = thread?.messages.length ?? 0;
@@ -99,7 +100,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 			<MobileStatusBar />
 			<div className="sms-layout" ref={blur ? undefined : root}>
 				<header className="sms-chat-header">
-					<IconButton variant="secondary" size={44} aria-label="Назад" onClick={back}><Icon name="chevron-left" width={24} height={24} aria-hidden /></IconButton>
+					<IconButton variant={blur ? "secondary" : "primary"} size={44} aria-label="Назад" onClick={back}><Icon name="chevron-left" width={24} height={24} aria-hidden /></IconButton>
 					{searching ? <Search autoFocus value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Поиск в диалоге" />
 						: <button type="button" className="sms-chat-header__contact" onClick={() => setSheet('menu')} aria-label={'Меню диалога: ' + thread.name}>
 							<Text variant="medium-20">{thread.name}</Text>
@@ -110,7 +111,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 					</>}
 				</header>
 				{selecting ? <SelectionBar count={selected.length} allSelected={allSelected} onToggleAll={() => setSelected(allSelected ? [] : thread.messages.map((message) => message.id))} onClose={back} /> : null}
-				<div className="sms-chat-scroll" ref={scroll} aria-label="Сообщения диалога">
+				<View className="sms-chat-scroll" ref={scroll} aria-label="Сообщения диалога">
 					{filtered.map((item, i) => (
 						<div key={item.id} className="sms-chat-entry">
 							{i === 0 || filtered[i - 1].date !== item.date ? <Text as="p" variant="regular-14" color="secondary" className="sms-chat-date">{item.date}</Text> : null}
@@ -118,7 +119,7 @@ export function MessagesConversation({ initialMenu = false }: { initialMenu?: bo
 						</div>
 					))}
 					{!filtered.length ? <Text as="p" variant="regular-16" color="secondary" className="sms-empty">{searching ? 'Ничего не найдено' : 'Нет сообщений'}</Text> : null}
-				</div>
+				</View>
 				{blur && <>
 					<ScrollEdge edge="top" size="var(--sms-chat-top)" />
 					<ScrollEdge edge="bottom" size="108px" />
