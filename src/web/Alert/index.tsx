@@ -1,5 +1,6 @@
 import { defineApp, defineFlow, defineScreen } from '../definition';
 import AlertPlaygroundPage from './playground';
+import AlertAnimationsPage from './animations';
 
 export const alertAppDefinition = defineApp({
 	id: 'Alert',
@@ -17,6 +18,13 @@ export const alertAppDefinition = defineApp({
 					scenario: 'preview',
 					businessGoal: 'Переключать варианты Alert и проверять их состояния.',
 					Component: AlertPlaygroundPage,
+				}),
+				defineScreen({
+					id: 'animations',
+					title: 'Анимации',
+					scenario: 'preview',
+					businessGoal: 'Сравнить четыре вида появления и закрытия Alert, посмотреть и передать параметры анимаций.',
+					Component: AlertAnimationsPage,
 				}),
 			],
 		}),

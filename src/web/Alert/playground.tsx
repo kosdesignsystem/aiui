@@ -92,7 +92,7 @@ type SelectControlProps<T extends string> = {
 	onChange: (value: T) => void;
 };
 
-function SelectControl<T extends string>({
+export function SelectControl<T extends string>({
 	label,
 	description,
 	value,
@@ -132,7 +132,7 @@ type ToggleControlProps = {
 	onChange: (value: boolean) => void;
 };
 
-function ToggleControl({
+export function ToggleControl({
 	label,
 	description,
 	checked,
@@ -170,7 +170,7 @@ type AlertCardProps = {
 	onDismiss?: () => void;
 };
 
-function AlertCard({
+export function AlertCard({
 	variant,
 	state,
 	actionCount,
@@ -351,7 +351,7 @@ function LiveAlert({ onClose, onStateChange, ...cardProps }: LiveAlertProps) {
 	);
 }
 
-function Metric({ value, label }: { value: string; label: string }) {
+export function Metric({ value, label }: { value: string; label: string }) {
 	return (
 		<div className="alert-app__metric">
 			<Text variant="medium-20">{value}</Text>

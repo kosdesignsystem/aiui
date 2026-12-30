@@ -1,0 +1,84 @@
+// Only the explicit motion comparison opts in; the existing Alert playground
+// and other screens keep their existing animation and presentation.
+.alert-live[data-alert-motion] {
+	.alert-live__scrim,
+	.alert-live__dialog {
+		animation: none;
+		opacity: 1;
+		will-change: auto;
+	}
+
+	.alert-live__dialog {
+		transform-origin: center center;
+		transform: none;
+	}
+
+	&[data-motion-phase='enter'] {
+		.alert-live__scrim {
+			animation: aiui-alert-fade-in var(--alert-motion-enter-ms) linear both;
+		}
+		.alert-live__dialog {
+			animation: var(--alert-motion-enter-name) var(--alert-motion-enter-ms) var(--alert-motion-enter-curve) both;
+		}
+	}
+
+	&[data-motion-phase='exit'] {
+		.alert-live__scrim {
+			animation: aiui-alert-fade-out var(--alert-motion-exit-ms) linear both;
+		}
+		.alert-live__dialog {
+			animation: var(--alert-motion-exit-name) var(--alert-motion-exit-ms) var(--alert-motion-exit-curve) both;
+		}
+	}
+
+	&[data-motion-phase='exit'] .alert-live__dialog {
+		pointer-events: none;
+	}
+}
+
+@keyframes aiui-alert-fade-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes aiui-alert-fade-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+
+@keyframes aiui-alert-scale-in {
+	from { opacity: 0; transform: scale(0.96); }
+	to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes aiui-alert-scale-out {
+	from { opacity: 1; transform: scale(1); }
+	to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes aiui-alert-slide-in {
+	from { opacity: 0; transform: translateY(16px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aiui-alert-slide-out {
+	from { opacity: 1; transform: translateY(0); }
+	to { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes aiui-alert-spring-in {
+	0% {
+		opacity: 0;
+		transform: scale(0.94);
+		animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+	}
+	75% {
+		opacity: 1;
+		transform: scale(1.015);
+		animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
