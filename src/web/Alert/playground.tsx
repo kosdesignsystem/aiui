@@ -138,22 +138,26 @@ export function ToggleControl({
 	checked,
 	onChange,
 }: ToggleControlProps) {
+	const switchId = useId();
+
 	return (
 		<Cell
-			title={<Text variant="regular-16">{label}</Text>}
+			title={<label htmlFor={switchId}><Text variant="regular-16">{label}</Text></label>}
 			subtitle={
-				<Text variant="regular-12" color="secondary">
-					{description}
-				</Text>
+				<label htmlFor={switchId}>
+					<Text variant="regular-12" color="secondary">
+						{description}
+					</Text>
+				</label>
 			}
 			trailing={
 				<Switch
+					id={switchId}
 					checked={checked}
-					onChange={() => onChange(!checked)}
+					onChange={(event) => onChange(event.currentTarget.checked)}
 					aria-label={label}
 				/>
 			}
-			onClick={() => onChange(!checked)}
 		/>
 	);
 }

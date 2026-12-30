@@ -184,7 +184,7 @@ export default function AlertAnimationsPage() {
 					<Cell title={<Text variant="regular-14" color="secondary">{profile.description}</Text>} />
 					<ToggleControl
 						label="Замедленное воспроизведение"
-						description="Скорость 0,5×"
+						description={halfSpeed ? `0,5× · ${profile.enterMs * 2} / ${profile.exitMs * 2} ms` : '1× · обычная скорость'}
 						checked={halfSpeed}
 						onChange={setHalfSpeed}
 					/>
